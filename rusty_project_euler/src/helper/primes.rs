@@ -51,3 +51,16 @@ pub fn sieve_of_eratosthenes_vector(max: u32) -> Vec<bool> {
 
     sieve_array
 }
+
+pub fn list_primes_up_to(max: u32) -> Vec<u32> {
+    let sieve_array = sieve_of_eratosthenes_vector(max);
+    let mut primes = Vec::new();
+
+    for (i, &is_prime) in sieve_array.iter().enumerate() {
+        if is_prime {
+            primes.push(i as u32);
+        }
+    }
+
+    primes
+}

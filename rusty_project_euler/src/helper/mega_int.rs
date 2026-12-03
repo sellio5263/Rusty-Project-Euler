@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct MegaUInt {
     digits: Vec<i8>,
 }
@@ -75,55 +75,101 @@ impl MegaUInt {
         }
     }
 
+    // pub fn multiply(&self, other: &MegaUInt) -> MegaUInt {
+    //     // Ensure that the first number has more digits than the second for efficiency
+    //     if self.digits().len() < other.digits().len() {
+    //         return other.multiply(self);
+    //     }
+
+    //     let mut result = MegaUInt::zero();
+    //     let mut partial_products: Vec<MegaUInt> = Vec::new();
+
+    //     for (shift, &digit) in other.digits.iter().enumerate() {
+    //         let partial_product = self.multiply_by_digit(digit);
+    //         let shifted_partial_product = partial_product.shift(shift);
+    //         partial_products.push(shifted_partial_product);
+    //     }
+
+    //     result = partial_products
+    //         .into_iter()
+    //         .fold(result, |acc, x| acc.add(&x));
+
+    //     result
+    // }
+
     pub fn multiply(&self, other: &MegaUInt) -> MegaUInt {
-        let mut result = MegaUInt::zero();
-        let mut partial_products: Vec<MegaUInt> = Vec::new();
+        let other_len = other.digits.len();
+        let mut result = vec![0; self.digits.len() + other.digits.len()];
 
-        for (shift, &digit) in other.digits.iter().enumerate() {
-            let partial_product = self.multiply_by_digit(digit);
-            let shifted_partial_product = partial_product.shift(shift);
-            partial_products.push(shifted_partial_product);
+        for (i, &a) in self.digits().iter().enumerate() {
+            let mut carry = 0;
+            for (j, &b) in other.digits().iter().enumerate() {
+                let index = i + j;
+                let product = a * b + result[index] + carry;
+                result[index] = product % 10;
+                carry = product / 10;
+            }
+
+            if carry > 0 {
+                result[i + other_len] = carry;
+            }
         }
 
-        result = partial_products
-            .into_iter()
-            .fold(result, |acc, x| acc.add(&x));
-
-        result
-    }
-
-    pub fn power(&self, exponent: u32) -> MegaUInt {
-        let mut result = MegaUInt::one();
-        for _ in 0..exponent {
-            result = result.multiply(self);
-        }
-        result
-    }
-
-    fn shift(&self, shift: usize) -> MegaUInt {
-        let mut shifted_digits = vec![0; shift];
-        shifted_digits.extend_from_slice(&self.digits);
-        MegaUInt {
-            digits: shifted_digits,
-        }
-    }
-
-    fn multiply_by_digit(&self, digit: i8) -> MegaUInt {
-        let mut result = Vec::new();
-        let mut carry = 0;
-
-        for &d in &self.digits {
-            let product = d * digit + carry;
-            result.push(product % 10);
-            carry = product / 10;
-        }
-
-        if carry > 0 {
-            result.push(carry);
+        while result.len() > 1 && result.last() == Some(&0) {
+            result.pop();
         }
 
         MegaUInt { digits: result }
     }
+
+    // pub fn power(&self, exponent: u32) -> MegaUInt {
+    //     let mut result = MegaUInt::one();
+    //     for _ in 0..exponent {
+    //         result = result.multiply(self);
+    //     }
+    //     result
+    // }
+
+    pub fn power(&self, exponent: u32) -> MegaUInt {
+        if exponent == 0 {
+            MegaUInt::one()
+        } else if exponent == 1 {
+            self.clone()
+        } else if exponent.is_multiple_of(2) {
+            let half_power = self.power(exponent / 2);
+            half_power.multiply(&half_power)
+        } else {
+            let half_power = self.power((exponent - 1) / 2);
+            half_power.multiply(&half_power).multiply(self)
+        }
+    }
+
+    //     The below commented methods are used in the old version of multiply
+
+    //     fn shift(&self, shift: usize) -> MegaUInt {
+    //         let mut shifted_digits = vec![0; shift];
+    //         shifted_digits.extend_from_slice(&self.digits);
+    //         MegaUInt {
+    //             digits: shifted_digits,
+    //         }
+    //     }
+
+    //     fn multiply_by_digit(&self, digit: i8) -> MegaUInt {
+    //         let mut result = Vec::new();
+    //         let mut carry = 0;
+
+    //         for &d in &self.digits {
+    //             let product = d * digit + carry;
+    //             result.push(product % 10);
+    //             carry = product / 10;
+    //         }
+
+    //         if carry > 0 {
+    //             result.push(carry);
+    //         }
+
+    //         MegaUInt { digits: result }
+    //     }
 }
 
 pub fn mega_uint_factorial(n: u32) -> MegaUInt {
