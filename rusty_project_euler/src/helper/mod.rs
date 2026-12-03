@@ -1,4 +1,6 @@
 pub mod calendar_day;
+pub mod coins;
+pub mod digits;
 pub mod factors;
 pub mod fibonacci;
 pub mod grids;

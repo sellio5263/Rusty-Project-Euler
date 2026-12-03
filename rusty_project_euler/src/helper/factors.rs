@@ -23,6 +23,15 @@ pub fn gcd(mut a: u32, mut b: u32) -> u32 {
     a
 }
 
+pub fn gcd64(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        let temp = b;
+        b = a % b;
+        a = temp;
+    }
+    a
+}
+
 pub fn num_factors(n: u32) -> u32 {
     let mut factor_count = 0;
     for i in 1..=n.isqrt() {
@@ -57,4 +66,20 @@ pub fn sum_proper_divisors(n: u32) -> u32 {
 
 pub fn is_abundant(n: u32) -> bool {
     sum_proper_divisors(n) > n
+}
+
+pub fn get_divisors(n: u32) -> Vec<u32> {
+    let mut divisors = Vec::new();
+
+    for i in 1..=n.isqrt() {
+        if n.is_multiple_of(i) {
+            divisors.push(i);
+            if i != n / i {
+                divisors.push(n / i);
+            }
+        }
+    }
+
+    divisors.sort_unstable();
+    divisors
 }
